@@ -3,6 +3,7 @@ import type { Language } from '../i18n/strings';
 
 export interface CasePreview {
   id: string;
+  season?: 1 | 2;
   number: number;
   title: string;
   subtitle: string;
@@ -13,7 +14,7 @@ export interface CasePreview {
   totalClues: number;
 }
 
-export const TOTAL_CASES = 10;
+export const TOTAL_CASES = 14;
 
 export const getCaseRoadmap = (lang: Language): CasePreview[] => [
   {
@@ -212,6 +213,78 @@ export const getCaseRoadmap = (lang: Language): CasePreview[] => [
         ? 'TW: Criminal mastermind pursuit & betrayal'
         : 'TW: Perburuan dalang sindikat & pengkhianatan',
   },
+  {
+    id: 's2-ep1-satpam',
+    season: 2,
+    number: 1,
+    title: lang === 'en' ? 'Blackout Lobby' : 'Lobi Mati Lampu',
+    subtitle:
+      lang === 'en'
+        ? 'Episode 01 • Menara Langit — Power Outage at 23:40 WIB'
+        : 'Episode 01 • Menara Langit — Pemadaman Pukul 23.40 WIB',
+    difficulty: 'Mudah',
+    isUnlocked: true,
+    totalClues: 6,
+    atmosphere: '',
+    contentWarning:
+      lang === 'en'
+        ? 'Missing resident & basement sabotage'
+        : 'Penghuni hilang & sabotase basement',
+  },
+  {
+    id: 's2-ep2-kurir',
+    season: 2,
+    number: 2,
+    title: lang === 'en' ? '18th Floor Parcel' : 'Paket Lantai 18',
+    subtitle:
+      lang === 'en'
+        ? 'Episode 02 • Menara Langit — Anonymous Slip for Unit 18B'
+        : 'Episode 02 • Menara Langit — Resi Tanpa Nama di Unit 18B',
+    difficulty: 'Menengah',
+    isUnlocked: true,
+    totalClues: 6,
+    atmosphere: '',
+    contentWarning:
+      lang === 'en'
+        ? 'Missing receptionist & illegal parcel smuggling'
+        : 'Resepsionis hilang & penyelundupan barang',
+  },
+  {
+    id: 's2-ep3-manajer',
+    season: 2,
+    number: 3,
+    title: lang === 'en' ? 'Tower Audit' : 'Audit Menara',
+    subtitle:
+      lang === 'en'
+        ? 'Episode 03 • Menara Langit — Hidden Server on 20F'
+        : 'Episode 03 • Menara Langit — Server Rahasia di Lantai 20',
+    difficulty: 'Sulit',
+    isUnlocked: true,
+    totalClues: 6,
+    atmosphere: '',
+    contentWarning:
+      lang === 'en'
+        ? 'Corporate embezzlement & locked server room'
+        : 'Penggelapan dana gedung & penyekapan IT',
+  },
+  {
+    id: 's2-ep4-penthouse',
+    season: 2,
+    number: 4,
+    title: 'Penthouse 30',
+    subtitle:
+      lang === 'en'
+        ? 'SEASON 2 FINALE • Menara Langit — Victor Halim’s Network'
+        : 'SEASON 2 FINALE • Menara Langit — Puncak Jaringan Victor Halim',
+    difficulty: 'Sulit',
+    isUnlocked: true,
+    totalClues: 6,
+    atmosphere: '',
+    contentWarning:
+      lang === 'en'
+        ? 'Mastermind pursuit & rooftop escape'
+        : 'Perburuan bos utama & pelarian helipad',
+  },
 ];
 
 /**
@@ -263,6 +336,22 @@ export const loadCaseById = async (
       return lang === 'en'
         ? (await import('./case10.en')).CASE_10_EN
         : (await import('./case10')).CASE_10;
+    case 's2-ep1-satpam':
+      return lang === 'en'
+        ? (await import('./s2ep1.en')).S2_EP1_EN
+        : (await import('./s2ep1')).S2_EP1;
+    case 's2-ep2-kurir':
+      return lang === 'en'
+        ? (await import('./s2ep2.en')).S2_EP2_EN
+        : (await import('./s2ep2')).S2_EP2;
+    case 's2-ep3-manajer':
+      return lang === 'en'
+        ? (await import('./s2ep3.en')).S2_EP3_EN
+        : (await import('./s2ep3')).S2_EP3;
+    case 's2-ep4-penthouse':
+      return lang === 'en'
+        ? (await import('./s2ep4.en')).S2_EP4_EN
+        : (await import('./s2ep4')).S2_EP4;
     default:
       return null;
   }

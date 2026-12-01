@@ -106,6 +106,7 @@ export function App() {
   const [audioUnlocked, setAudioUnlocked] = useState<boolean>(() => sound.isAudioUnlocked());
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [loadedCase, setLoadedCase] = useState<CaseData | null>(null);
+  const [activeSeasonTab, setActiveSeasonTab] = useState<1 | 2>(1);
   const [caseFilter, setCaseFilter] = useState<'all' | 'unsolved' | 'solved'>('all');
   const [showDeduction, setShowDeduction] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
@@ -466,6 +467,8 @@ export function App() {
       0
     );
     const filteredRoadmap = roadmap.filter((item) => {
+      const itemSeason = item.season ?? 1;
+      if (itemSeason !== activeSeasonTab) return false;
       const isSolved = Boolean(progress.solvedRanks[item.id]);
       if (caseFilter === 'unsolved') return !isSolved;
       if (caseFilter === 'solved') return isSolved;
@@ -659,9 +662,63 @@ export function App() {
 
           {/* Case Roadmap */}
           <div className="mt-9">
+            {/* Mode Switcher: Arsip Kasus (Season 1) vs Season 2: Menara Langit */}
+            <div className="mb-5 grid grid-cols-2 gap-2 rounded-xl border border-zinc-800/80 bg-zinc-950/90 p-1.5 sm:inline-grid">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  setActiveSeasonTab(1);
+                }}
+                className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
+                  activeSeasonTab === 1
+                    ? 'bg-zinc-100 text-zinc-950 shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                {lang === 'en' ? 'Case Archive (10)' : 'Arsip Kasus (10)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  setActiveSeasonTab(2);
+                }}
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition ${
+                  activeSeasonTab === 2
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                <span>{lang === 'en' ? 'Season 2: Menara Langit' : 'Season 2: Menara Langit'}</span>
+                <span className="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[9px] uppercase">
+                  NEW
+                </span>
+              </button>
+            </div>
+
+            {activeSeasonTab === 2 && (
+              <div className="mb-4 rounded-xl border border-red-900/40 bg-red-950/20 px-4 py-3 text-xs leading-relaxed text-zinc-300">
+                <p className="font-semibold text-red-300">
+                  {lang === 'en'
+                    ? 'Connected 4-Episode Story • Menara Langit Apartments'
+                    : 'Cerita Bersambung 4 Episode • Apartemen Menara Langit'}
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">
+                  {lang === 'en'
+                    ? 'All episodes take place in the same 30-story building. Catch the accomplices in Episodes 1–3 before confronting the Boss in Penthouse 30.'
+                    : 'Semua episode terjadi di 1 gedung apartemen 30 lantai. Tangkap kaki tangannya di Episode 1–3 sebelum membongkar Bos Utama di Penthouse 30.'}
+                </p>
+              </div>
+            )}
+
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
               <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                {t.caseListTitle}
+                {activeSeasonTab === 2
+                  ? lang === 'en'
+                    ? 'SEASON 2 EPISODES'
+                    : 'EPISODE SEASON 2'
+                  : t.caseListTitle}
               </h2>
               <div className="flex items-center gap-1 rounded-lg border border-zinc-800/80 bg-zinc-950 p-1">
                 {(['all', 'unsolved', 'solved'] as const).map((f) => {
