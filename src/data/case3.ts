@@ -155,6 +155,29 @@ export const CASE_3: CaseData = {
       caption: 'Struk & dokumentasi acara brand launch sebelum Keisha pulang.',
     },
   ],
+  callLogs: [
+    {
+      id: 'call3-1',
+      callerName: 'Ibu',
+      phoneNumber: '+62 811-4402-119',
+      type: 'missed',
+      time: '00:48 WIB',
+      duration: '0:00',
+      voicemailTranscript:
+        '"Nak, kok telepon Ibu nggak diangkat tapi kamu nge-chat? Ibu khawatir, tolong angkat sebentar aja..."',
+    },
+  ],
+  files: [
+    {
+      id: 'file3-order',
+      filename: 'RIWAYAT_ORDER_TAKSI.doc',
+      fileType: 'doc',
+      size: '76 KB',
+      date: 'Kemarin • 23:31',
+      content:
+        'ORDER TAKSI MALAM\nPenjemputan: Kemang Selatan -> Apartemen Sudirman\nStatus: Dibatalkan sepihak pukul 23:33 (Keisha masuk ke taksi lain yang menunggu di pinggir jalan).',
+    },
+  ],
   notes: [
     {
       id: 'note3-kontrak',

@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   ClipboardList,
   Globe,
+  Heart,
   HelpCircle,
   Lightbulb,
   Lock,
@@ -29,8 +30,11 @@ interface SavedProgress {
   recoveredThreads: Record<string, string[]>;
   hintsUsed: Record<string, number>;
   revealedHintIndices?: Record<string, number[]>;
+  heartsLeft?: Record<string, number>;
   solvedRanks: Record<string, 'S' | 'A' | 'B'>;
 }
+
+const MAX_HEARTS = 3;
 
 const getHintTopic = (hint: string, lang: Language): string => {
   const h = hint.toLowerCase();
@@ -73,6 +77,7 @@ const loadProgress = (): SavedProgress => {
         recoveredThreads: parsed.recoveredThreads ?? {},
         hintsUsed: parsed.hintsUsed ?? {},
         revealedHintIndices: parsed.revealedHintIndices ?? {},
+        heartsLeft: parsed.heartsLeft ?? {},
         solvedRanks: parsed.solvedRanks ?? {},
       };
     }
@@ -85,6 +90,7 @@ const loadProgress = (): SavedProgress => {
     recoveredThreads: {},
     hintsUsed: {},
     revealedHintIndices: {},
+    heartsLeft: {},
     solvedRanks: {},
   };
 };
@@ -254,23 +260,101 @@ export function App() {
   const activeUnlockedNotes = activeCase ? progress.unlockedNotes[activeCase.id] ?? [] : [];
   const activeRecoveredThreads = activeCase ? progress.recoveredThreads[activeCase.id] ?? [] : [];
   const activeHintsUsed = activeCase ? progress.hintsUsed[activeCase.id] ?? 0 : 0;
+  const activeHearts = activeCase ? (progress.heartsLeft?.[activeCase.id] ?? MAX_HEARTS) : MAX_HEARTS;
   const activeRevealedHints = activeCase
     ? progress.revealedHintIndices?.[activeCase.id] ??
       Array.from({ length: activeHintsUsed }, (_, i) => i)
     : [];
 
+  const clueTargets = useMemo(() => {
+    if (!activeCase) return [];
+    const groups: { key: string; label: string; desc: string; ids: string[] }[] = [
+      {
+        key: 'chat',
+        label: lang === 'en' ? 'Messages' : 'Pesan',
+        desc: lang === 'en' ? 'Chats, voice notes & deleted msgs' : 'Chat, voice note & pesan terhapus',
+        ids: activeCase.chats.flatMap((t) => [
+          ...t.messages.map((m) => m.clueId).filter(Boolean),
+          ...(t.deletedMessages?.map((m) => m.clueId).filter(Boolean) ?? []),
+        ]) as string[],
+      },
+      {
+        key: 'gallery',
+        label: lang === 'en' ? 'Gallery' : 'Galeri',
+        desc: lang === 'en' ? 'Odd photos & EXIF details' : 'Foto janggal & detail EXIF',
+        ids: activeCase.photos.map((p) => p.clueId).filter(Boolean) as string[],
+      },
+      {
+        key: 'notes',
+        label: lang === 'en' ? 'Notes' : 'Catatan',
+        desc: lang === 'en' ? 'Memos & PIN-locked notes' : 'Catatan & memo terkunci PIN',
+        ids: activeCase.notes.map((n) => n.clueId).filter(Boolean) as string[],
+      },
+      {
+        key: 'maps',
+        label: 'Maps',
+        desc: lang === 'en' ? 'Suspicious GPS stops' : 'Riwayat lokasi mencurigakan',
+        ids: (activeCase.locations ?? []).map((l) => l.clueId).filter(Boolean) as string[],
+      },
+      {
+        key: 'browser',
+        label: 'Browser',
+        desc: lang === 'en' ? 'Suspicious search history' : 'Riwayat pencarian janggal',
+        ids: (activeCase.browserHistory ?? []).map((b) => b.clueId).filter(Boolean) as string[],
+      },
+      {
+        key: 'social',
+        label: 'Pulse',
+        desc: lang === 'en' ? 'Posts & alt-account clues' : 'Postingan & komentar akun',
+        ids: (activeCase.socialPosts ?? []).map((s) => s.clueId).filter(Boolean) as string[],
+      },
+      {
+        key: 'calls',
+        label: lang === 'en' ? 'Calls' : 'Telepon',
+        desc: lang === 'en' ? 'Call logs & voicemails' : 'Log panggilan & voicemail',
+        ids: (activeCase.callLogs ?? []).map((c) => c.clueId).filter(Boolean) as string[],
+      },
+      {
+        key: 'files',
+        label: lang === 'en' ? 'Files' : 'Berkas',
+        desc: lang === 'en' ? 'Encrypted docs & archives' : 'Dokumen & arsip terenkripsi',
+        ids: (activeCase.files ?? []).map((f) => f.clueId).filter(Boolean) as string[],
+      },
+    ];
+    return groups
+      .filter((g) => g.ids.length > 0)
+      .map((g) => ({
+        ...g,
+        total: g.ids.length,
+        found: g.ids.filter((id) => activeClues.includes(id)).length,
+      }));
+  }, [activeCase, activeClues, lang]);
+
   const handleDiscoverClue = (clueId?: string) => {
     if (!activeCase) return;
     if (!clueId) {
-      sound.playTap();
+      if (activeHearts <= 0) return;
+      const nextHearts = Math.max(0, activeHearts - 1);
+      sound.playPinError();
+      setProgress((prev) => ({
+        ...prev,
+        heartsLeft: {
+          ...(prev.heartsLeft ?? {}),
+          [activeCase.id]: nextHearts,
+        },
+      }));
       pushNotification(
-        'recover',
-        lang === 'en' ? 'Personal Bookmark' : 'Ditandai Pribadi',
-        lang === 'en'
-          ? 'Not a key case clue — look for contradictions or alibi breaks.'
-          : 'Bukan bukti utama kasus — cari detail yang janggal atau mematahkan alibi.',
+        'alert',
+        lang === 'en' ? `Wrong Guess (-1 ❤️)` : `Bukan Bukti Utama (-1 ❤️)`,
+        nextHearts > 0
+          ? lang === 'en'
+            ? `${nextHearts} ${nextHearts === 1 ? 'life' : 'lives'} left — check contradictions carefully.`
+            : `Sisa ${nextHearts} nyawa — baca lagi bagian yang mematahkan alibi.`
+          : lang === 'en'
+            ? 'Out of lives! Case reset required.'
+            : 'Nyawa habis! Ulangi kasus untuk mencoba lagi.',
         undefined,
-        3000
+        3200
       );
       return;
     }
@@ -378,6 +462,7 @@ export function App() {
       recoveredThreads: { ...prev.recoveredThreads, [activeCase.id]: [] },
       hintsUsed: { ...prev.hintsUsed, [activeCase.id]: 0 },
       revealedHintIndices: { ...(prev.revealedHintIndices ?? {}), [activeCase.id]: [] },
+      heartsLeft: { ...(prev.heartsLeft ?? {}), [activeCase.id]: MAX_HEARTS },
     }));
   };
 
@@ -1027,6 +1112,22 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Hearts Indicator */}
+            <div
+              className="flex items-center gap-0.5 rounded-lg bg-zinc-900 px-2 py-1.5"
+              title={lang === 'en' ? 'Investigation Lives' : 'Nyawa Investigasi'}
+            >
+              {Array.from({ length: MAX_HEARTS }).map((_, idx) => (
+                <Heart
+                  key={idx}
+                  className={`h-3.5 w-3.5 transition ${
+                    idx < activeHearts
+                      ? 'fill-rose-500 text-rose-500'
+                      : 'text-zinc-700'
+                  }`}
+                />
+              ))}
+            </div>
             <button
               onClick={toggleLanguage}
               className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:bg-zinc-800 hover:text-white sm:px-2.5"
@@ -1218,6 +1319,42 @@ export function App() {
               />
             </div>
 
+            {/* Per-App Evidence Checklist (Context without spoilers) */}
+            {clueTargets.length > 0 && (
+              <div className="mt-3.5 space-y-1.5 rounded-lg border border-zinc-800/70 bg-zinc-900/40 p-2.5">
+                <p className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-zinc-400">
+                  {lang === 'en' ? 'Where to Look' : 'Target Bukti per Aplikasi'}
+                </p>
+                <div className="grid gap-1">
+                  {clueTargets.map((item) => {
+                    const done = item.found >= item.total;
+                    return (
+                      <div
+                        key={item.key}
+                        className="flex items-center justify-between gap-2 text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <span className={`font-semibold ${done ? 'text-emerald-400 line-through opacity-75' : 'text-zinc-200'}`}>
+                            {item.label}
+                          </span>
+                          <span className="ml-1.5 text-[10px] text-zinc-500">
+                            • {item.desc}
+                          </span>
+                        </div>
+                        <span
+                          className={`shrink-0 font-mono text-[10px] font-bold ${
+                            done ? 'text-emerald-400' : 'text-zinc-400'
+                          }`}
+                        >
+                          {item.found}/{item.total}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {activeClues.length === 0 ? (
               <p className="mt-4 text-xs leading-relaxed text-zinc-500">{t.evidenceEmpty}</p>
             ) : (
@@ -1238,6 +1375,34 @@ export function App() {
           </div>
         </section>
       </main>
+
+      {activeHearts <= 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-rose-500/30 bg-zinc-950 p-6 text-center shadow-2xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/15 text-rose-400">
+              <Heart className="h-6 w-6" />
+            </div>
+            <h3 className="mt-3 text-base font-bold text-white">
+              {lang === 'en' ? 'Investigation Compromised' : 'Nyawa Investigasi Habis'}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              {lang === 'en'
+                ? 'Too many wrong bookmarks! Read the chats, notes, and logs carefully before pinning evidence.'
+                : 'Terlalu banyak tebakan bukti yang salah! Baca pesan, catatan, dan log dengan teliti sebelum menandai bukti.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                handleResetCase();
+              }}
+              className="mt-5 w-full rounded-xl bg-rose-500 py-2.5 text-xs font-bold text-white transition hover:bg-rose-400"
+            >
+              {lang === 'en' ? 'Retry Case' : 'Ulangi Kasus'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {showDeduction && (
         <DeductionModal

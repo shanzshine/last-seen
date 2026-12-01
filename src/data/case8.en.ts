@@ -194,6 +194,17 @@ export const CASE_8_EN: CaseData = {
       note: 'Missed call 1 minute after the livestream cut off.',
     },
   ],
+  files: [
+    {
+      id: 'file8-map',
+      filename: 'OLD_HOSPITAL_BASEMENT_MAP.pdf',
+      fileType: 'pdf',
+      size: '410 KB',
+      date: '01:00 WIB',
+      content:
+        'SECTOR B FLOORPLAN — OLD HARBOR HOSPITAL\nB1 Level: Generator Room & Box Truck Ramp (connects straight to Back Pier Road).',
+    },
+  ],
   notes: [
     {
       id: 'n8-gear',

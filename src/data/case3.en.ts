@@ -155,6 +155,29 @@ export const CASE_3_EN: CaseData = {
       caption: 'Receipt & photo from the brand launch event before heading home.',
     },
   ],
+  callLogs: [
+    {
+      id: 'call3-1',
+      callerName: 'Mom',
+      phoneNumber: '+62 811-4402-119',
+      type: 'missed',
+      time: '00:48 WIB',
+      duration: '0:00',
+      voicemailTranscript:
+        '"Sweetheart, why aren’t you picking up when you’re texting me? Please call Mom back for a second..."',
+    },
+  ],
+  files: [
+    {
+      id: 'file3-order',
+      filename: 'TAXI_BOOKING_LOG.doc',
+      fileType: 'doc',
+      size: '76 KB',
+      date: 'Yesterday • 23:31',
+      content:
+        'NIGHT TAXI ORDER\nPickup: South Kemang -> Sudirman Apartment\nStatus: Canceled at 23:33 (Keisha entered a different cab waiting curbside).',
+    },
+  ],
   notes: [
     {
       id: 'note3-kontrak',

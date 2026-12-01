@@ -166,6 +166,7 @@ export const CASE_7_EN: CaseData = {
       timestamp: '16:20 WIB',
       location: 'Kopi Sudut',
       visualType: 'cafe-receipt',
+      isPuzzle: true,
       caption: 'Afternoon coffee receipt before Clarina returned to her apartment.',
     },
   ],

@@ -166,6 +166,7 @@ export const CASE_7: CaseData = {
       timestamp: '16:20 WIB',
       location: 'Kopi Sudut',
       visualType: 'cafe-receipt',
+      isPuzzle: true,
       caption: 'Foto struk pertemuan sore Clarina sebelum pulang ke apartemen.',
     },
   ],

@@ -129,6 +129,7 @@ export const CASE_2_EN: CaseData = {
       timestamp: 'Yesterday • 23:58',
       location: 'Archive Room 12F',
       visualType: 'audit-transfer',
+      isPuzzle: true,
       caption: 'Photo of an internal transfer document Bima snapped in the Archive Room.',
       clueId: 'clue2-audit-photo',
       clueLabel: 'Audit document shows Rp 4 Billion transferred to Project Helios',

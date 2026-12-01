@@ -258,6 +258,38 @@ export const CASE_1_EN: CaseData = {
       caption: 'Sent by Rara in the group chat (proves Rara is out of town).',
     },
   ],
+  callLogs: [
+    {
+      id: 'call1-1',
+      callerName: 'Rara (Room 06)',
+      phoneNumber: '+62 812-1190-4421',
+      type: 'incoming',
+      time: '00:58 WIB',
+      duration: '1:18',
+      note: 'Rara called Nadia long after claiming she boarded a train to Bandung.',
+    },
+    {
+      id: 'call1-2',
+      callerName: 'Siska (Room 05)',
+      phoneNumber: '+62 813-7721-9080',
+      type: 'missed',
+      time: '07:12 WIB',
+      duration: '0:00',
+      voicemailTranscript:
+        '"Nad, why is your room empty and the back shed door wide open? Are you okay?"',
+    },
+  ],
+  files: [
+    {
+      id: 'file1-rent',
+      filename: 'KOS_MELATI_TENANT_LOG.pdf',
+      fileType: 'pdf',
+      size: '124 KB',
+      date: 'Yesterday • 18:00',
+      content:
+        'KOS MELATI — TENANT RECORD\nRoom 06: Rara (2 months overdue)\nRoom 07: Nadia Putri (Paid)\nLandlady Note: Back shed only has 2 keys (Landlady & night guard).',
+    },
+  ],
   notes: [
     {
       id: 'note-debt',

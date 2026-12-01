@@ -187,6 +187,29 @@ export const CASE_6_EN: CaseData = {
       caption: 'Dropped portable walkie-talkie belonging to the guide, active on 142.85 MHz (Channel: LOG-MALAM).',
     },
   ],
+  callLogs: [
+    {
+      id: 'call6-1',
+      callerName: 'Nisa (Producer)',
+      phoneNumber: '+62 812-9012-7741',
+      type: 'missed',
+      time: '03:15 WIB',
+      duration: '0:00',
+      voicemailTranscript:
+        '"Bagas! Search & Rescue just reached Post 2! Stay visible and do NOT follow Pak Yanto’s path!"',
+    },
+  ],
+  files: [
+    {
+      id: 'file6-permit',
+      filename: 'SURYA_RIMBA_PERMIT.pdf',
+      fileType: 'pdf',
+      size: '285 KB',
+      date: '02:05 WIB',
+      content:
+        'PROTECTED FOREST ARCHIVE\nPT Surya Rimba — Status: DENIED / ILLEGAL.\nNote: Night operations use unplated diesel trucks below Post 3.',
+    },
+  ],
   notes: [
     {
       id: 'n6-plan',

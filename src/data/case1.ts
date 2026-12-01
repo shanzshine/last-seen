@@ -258,6 +258,38 @@ export const CASE_1: CaseData = {
       caption: 'Dikirim oleh Rara di Grup Kos Melati (bukti Rara di luar kota).',
     },
   ],
+  callLogs: [
+    {
+      id: 'call1-1',
+      callerName: 'Rara (Kamar 06)',
+      phoneNumber: '+62 812-1190-4421',
+      type: 'incoming',
+      time: '00:58 WIB',
+      duration: '1:18',
+      note: 'Rara menelepon Nadia jauh setelah mengaku naik kereta ke Bandung.',
+    },
+    {
+      id: 'call1-2',
+      callerName: 'Siska (Kamar 05)',
+      phoneNumber: '+62 813-7721-9080',
+      type: 'missed',
+      time: '07:12 WIB',
+      duration: '0:00',
+      voicemailTranscript:
+        '"Nad, kok kamar kamu kosong dan pintu belakang gudang kebuka sih? Kamu nggak apa-apa kan?"',
+    },
+  ],
+  files: [
+    {
+      id: 'file1-rent',
+      filename: 'CATATAN_SEWA_KAMAR_07.pdf',
+      fileType: 'pdf',
+      size: '124 KB',
+      date: 'Kemarin • 18:00',
+      content:
+        'KOS MELATI — DATA PENGHUNI\nKamar 06: Rara (menunggak sewa 2 bulan)\nKamar 07: Nadia Putri (Lunas)\nCatatan Ibu Kos: Gudang samping hanya punya 2 kunci (Ibu Kos & penjaga malam).',
+    },
+  ],
   notes: [
     {
       id: 'note-debt',

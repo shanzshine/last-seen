@@ -143,6 +143,7 @@ export const CASE_5_EN: CaseData = {
       timestamp: 'Today • 01:15',
       location: 'Hotel Senja',
       visualType: 'office-cctv',
+      isPuzzle: true,
       caption: '4th floor elevator access alert.',
     },
   ],

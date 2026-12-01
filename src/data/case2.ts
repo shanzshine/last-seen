@@ -129,6 +129,7 @@ export const CASE_2: CaseData = {
       timestamp: 'Kemarin • 23:58',
       location: 'Ruang Arsip Lt. 12',
       visualType: 'audit-transfer',
+      isPuzzle: true,
       caption: 'Foto dokumen transfer internal yang sempat difoto Bima di Ruang Arsip.',
       clueId: 'clue2-audit-photo',
       clueLabel: 'Dokumen audit menunjukkan transfer Rp 4 Miliar ke Proyek Helios',

@@ -187,6 +187,29 @@ export const CASE_6: CaseData = {
       caption: 'Foto handy talky yang terjatuh milik pemandu, menyala di frekuensi 142.85 MHz (Channel: LOG-MALAM).',
     },
   ],
+  callLogs: [
+    {
+      id: 'call6-1',
+      callerName: 'Nisa (Produser)',
+      phoneNumber: '+62 812-9012-7741',
+      type: 'missed',
+      time: '03:15 WIB',
+      duration: '0:00',
+      voicemailTranscript:
+        '"Gas! Tim SAR baru naik ke Pos 2! Bertahan di tempat terang dan jangan ikutin arah Pak Yanto!"',
+    },
+  ],
+  files: [
+    {
+      id: 'file6-permit',
+      filename: 'IZIN_SURYA_RIMBA.pdf',
+      fileType: 'pdf',
+      size: '285 KB',
+      date: '02:05 WIB',
+      content:
+        'ARSIP KAWASAN LINDUNG\nPT Surya Rimba — Status: DITOLAK / ILEGAL.\nCatatan: Operasi malam memakai truk diesel tanpa pelat nomor di lereng Pos 3.',
+    },
+  ],
   notes: [
     {
       id: 'n6-plan',

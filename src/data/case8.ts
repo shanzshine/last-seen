@@ -194,6 +194,17 @@ export const CASE_8: CaseData = {
       note: 'Panggilan masuk tak terjawab 1 menit setelah siaran terputus.',
     },
   ],
+  files: [
+    {
+      id: 'file8-map',
+      filename: 'DENAH_BASEMEN_RS_TUA.pdf',
+      fileType: 'pdf',
+      size: '410 KB',
+      date: '01:00 WIB',
+      content:
+        'DENAH SEKTOR B — RS TUA PELABUHAN\nLantai B1: Ruang Genset & Ramp Akses Mobil Boks (terhubung ke Jalan Dermaga Belakang).',
+    },
+  ],
   notes: [
     {
       id: 'n8-gear',
