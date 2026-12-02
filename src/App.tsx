@@ -1156,47 +1156,11 @@ export function App() {
                 sound.playTap();
                 setShowDeduction(true);
               }}
-              className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-zinc-950 shadow-sm transition hover:bg-emerald-400 sm:px-3.5 sm:text-xs"
+              className="hidden rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-emerald-400 lg:inline-flex"
             >
               {t.solveCaseBtn}
             </button>
           </div>
-        </div>
-
-        {/* Mobile Pop-up Triggers: Story & Hint | Evidence */}
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 border-t border-zinc-800/60 px-3 py-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              setMobileSheet((prev) => (prev === 'briefing' ? null : 'briefing'));
-            }}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
-              mobileSheet === 'briefing'
-                ? 'bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/40'
-                : 'bg-zinc-900/90 text-zinc-300 hover:bg-zinc-800'
-            }`}
-          >
-            <Lightbulb className="h-3.5 w-3.5 text-amber-400" />
-            <span>{lang === 'en' ? 'Story & Hints' : 'Story & Hint'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              setMobileSheet((prev) => (prev === 'clues' ? null : 'clues'));
-            }}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
-              mobileSheet === 'clues'
-                ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
-                : 'bg-zinc-900/90 text-zinc-300 hover:bg-zinc-800'
-            }`}
-          >
-            <ClipboardList className="h-3.5 w-3.5 text-emerald-400" />
-            <span>
-              {lang === 'en' ? 'Evidence' : 'Bukti'} ({activeClues.length}/{activeCase.totalClues})
-            </span>
-          </button>
         </div>
       </header>
 
@@ -1279,16 +1243,44 @@ export function App() {
             onUnlockNote={handleUnlockNote}
             onRecoverThread={handleRecoverThread}
           />
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              setShowDeduction(true);
-            }}
-            className="w-full max-w-[360px] rounded-2xl bg-emerald-500 py-3 text-xs font-bold text-zinc-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98] lg:hidden"
-          >
-            {t.solveCaseBtn} →
-          </button>
+          <div className="flex w-full max-w-[360px] items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                setMobileSheet((prev) => (prev === 'briefing' ? null : 'briefing'));
+              }}
+              className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-zinc-900 px-3.5 py-3 text-xs font-semibold text-zinc-200 ring-1 ring-white/10 transition hover:bg-zinc-800 active:scale-95"
+              title={lang === 'en' ? 'Story & Hints' : 'Story & Hint'}
+            >
+              <Lightbulb className="h-4 w-4 text-amber-400" />
+              <span>{lang === 'en' ? 'Story' : 'Story'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                setMobileSheet((prev) => (prev === 'clues' ? null : 'clues'));
+              }}
+              className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-zinc-900 px-3.5 py-3 text-xs font-semibold text-zinc-200 ring-1 ring-white/10 transition hover:bg-zinc-800 active:scale-95"
+              title={lang === 'en' ? 'Evidence' : 'Bukti'}
+            >
+              <ClipboardList className="h-4 w-4 text-emerald-400" />
+              <span className="font-mono">
+                {activeClues.length}/{activeCase.totalClues}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                setShowDeduction(true);
+              }}
+              className="flex-1 truncate rounded-2xl bg-emerald-500 px-3 py-3 text-xs font-bold text-zinc-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]"
+            >
+              {t.solveCaseBtn} →
+            </button>
+          </div>
         </section>
 
         {/* Right: Evidence Board (Desktop) */}
