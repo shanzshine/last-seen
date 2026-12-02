@@ -17,7 +17,6 @@ import {
   Lock,
   Play,
   Search,
-  Smartphone,
   Trophy,
   Volume2,
   VolumeX,
@@ -116,7 +115,7 @@ export function App() {
   const [caseFilter, setCaseFilter] = useState<'all' | 'unsolved' | 'solved'>('all');
   const [showDeduction, setShowDeduction] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
-  const [mobileTab, setMobileTab] = useState<'phone' | 'briefing' | 'clues'>('phone');
+  const [mobileSheet, setMobileSheet] = useState<'briefing' | 'clues' | null>(null);
   const [dismissedRecaps, setDismissedRecaps] = useState<string[]>([]);
   const [recapStep, setRecapStep] = useState(0);
   const [liveTriggeredCases, setLiveTriggeredCases] = useState<string[]>([]);
@@ -486,7 +485,7 @@ export function App() {
 
   useEffect(() => {
     setRecapStep(0);
-    setMobileTab('phone');
+    setMobileSheet(null);
   }, [activeCaseId]);
 
   useEffect(() => {
@@ -1164,53 +1163,38 @@ export function App() {
           </div>
         </div>
 
-        {/* Mobile Quick Switcher: Phone | Story & Hint | Evidence */}
-        <div className="mx-auto grid max-w-6xl grid-cols-3 gap-1.5 border-t border-zinc-800/60 px-3 py-2 lg:hidden">
+        {/* Mobile Pop-up Triggers: Story & Hint | Evidence */}
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 border-t border-zinc-800/60 px-3 py-2 lg:hidden">
           <button
             type="button"
             onClick={() => {
               sound.playTap();
-              setMobileTab('phone');
+              setMobileSheet((prev) => (prev === 'briefing' ? null : 'briefing'));
             }}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
-              mobileTab === 'phone'
-                ? 'bg-zinc-100 text-zinc-950'
-                : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            <Smartphone className="h-3.5 w-3.5" />
-            {lang === 'en' ? 'Phone' : 'HP'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              setMobileTab('briefing');
-            }}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
-              mobileTab === 'briefing'
-                ? 'bg-zinc-100 text-zinc-950'
-                : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200'
+              mobileSheet === 'briefing'
+                ? 'bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/40'
+                : 'bg-zinc-900/90 text-zinc-300 hover:bg-zinc-800'
             }`}
           >
             <Lightbulb className="h-3.5 w-3.5 text-amber-400" />
-            {lang === 'en' ? 'Story & Hint' : 'Story & Hint'}
+            <span>{lang === 'en' ? 'Story & Hints' : 'Story & Hint'}</span>
           </button>
           <button
             type="button"
             onClick={() => {
               sound.playTap();
-              setMobileTab('clues');
+              setMobileSheet((prev) => (prev === 'clues' ? null : 'clues'));
             }}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold transition ${
-              mobileTab === 'clues'
-                ? 'bg-zinc-100 text-zinc-950'
-                : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200'
+              mobileSheet === 'clues'
+                ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                : 'bg-zinc-900/90 text-zinc-300 hover:bg-zinc-800'
             }`}
           >
             <ClipboardList className="h-3.5 w-3.5 text-emerald-400" />
             <span>
-              {lang === 'en' ? 'Clues' : 'Bukti'} ({activeClues.length}/{activeCase.totalClues})
+              {lang === 'en' ? 'Evidence' : 'Bukti'} ({activeClues.length}/{activeCase.totalClues})
             </span>
           </button>
         </div>
@@ -1218,8 +1202,8 @@ export function App() {
 
       {/* Main Workspace */}
       <main className="relative z-10 mx-auto grid w-full min-w-0 max-w-6xl gap-6 px-3 py-2.5 sm:gap-8 sm:px-4 sm:py-6 lg:grid-cols-[1fr_336px_1fr] lg:items-start lg:py-8">
-        {/* Left: Briefing & Hints */}
-        <section className={`${mobileTab === 'briefing' ? 'block' : 'hidden'} space-y-4 lg:block`}>
+        {/* Left: Briefing & Hints (Desktop) */}
+        <section className="hidden space-y-4 lg:block">
           <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/80 p-5">
             <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
               <Search className="h-3.5 w-3.5 text-zinc-400" /> {t.briefingTitle}
@@ -1280,8 +1264,8 @@ export function App() {
           </div>
         </section>
 
-        {/* Center: Cloned Phone */}
-        <section className={`${mobileTab === 'phone' ? 'flex' : 'hidden'} w-full min-w-0 justify-center lg:flex`}>
+        {/* Center: Cloned Phone (Always visible on mobile & desktop) */}
+        <section className="flex w-full min-w-0 justify-center">
           <PhoneFrame
             caseData={activeCase}
             lang={lang}
@@ -1297,8 +1281,8 @@ export function App() {
           />
         </section>
 
-        {/* Right: Evidence Board */}
-        <section className={`${mobileTab === 'clues' ? 'block' : 'hidden'} space-y-4 lg:block`}>
+        {/* Right: Evidence Board (Desktop) */}
+        <section className="hidden space-y-4 lg:block">
           <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/80 p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
@@ -1375,6 +1359,186 @@ export function App() {
           </div>
         </section>
       </main>
+
+      {/* Mobile Bottom-Sheet Pop-up for Story & Hints or Evidence Board */}
+      <AnimatePresence>
+        {mobileSheet && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setMobileSheet(null)}
+            className="fixed inset-0 z-40 flex items-end justify-center bg-black/75 backdrop-blur-sm lg:hidden"
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="phone-scroll max-h-[82dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-zinc-800 bg-zinc-950 p-5 pb-8 shadow-2xl"
+            >
+              {/* Drag handle + Close */}
+              <div className="mb-4 flex items-center justify-between">
+                <div className="h-1 w-10 rounded-full bg-zinc-700" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playTap();
+                    setMobileSheet(null);
+                  }}
+                  className="rounded-full bg-zinc-900 p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {mobileSheet === 'briefing' ? (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                    <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                      <Search className="h-3.5 w-3.5 text-zinc-400" /> {t.briefingTitle}
+                    </div>
+                    <h2 className="mt-1.5 text-base font-bold tracking-tight text-white">
+                      {activeCase.title}
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                      {activeCase.briefing}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">
+                        <Lightbulb className="h-3.5 w-3.5" /> {t.hintTitle}
+                      </span>
+                      <span className="font-mono text-[11px] text-zinc-500">
+                        {t.hintRemaining} {MAX_HINTS - activeHintsUsed}/{MAX_HINTS}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[10.5px] text-zinc-500">
+                      {lang === 'en'
+                        ? 'Choose the topic you are stuck on (affects Rank S).'
+                        : 'Pilih topik petunjuk yang kamu butuhkan (memengaruhi Rank S).'}
+                    </p>
+                    <div className="mt-3 space-y-2">
+                      {activeCase.hints.map((hint, idx) => {
+                        const isRevealed = activeRevealedHints.includes(idx);
+                        const topic = getHintTopic(hint, lang);
+                        return isRevealed ? (
+                          <div
+                            key={idx}
+                            className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-100"
+                          >
+                            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                              💡 {topic}
+                            </p>
+                            <p className="mt-1">{hint}</p>
+                          </div>
+                        ) : (
+                          <button
+                            key={idx}
+                            disabled={activeHintsUsed >= MAX_HINTS}
+                            onClick={() => handleUseHint(idx)}
+                            className="flex w-full items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-left text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <span className="flex items-center gap-2">
+                              <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                              {lang === 'en' ? `Open Hint: ${topic}` : `Buka Hint: ${topic}`}
+                            </span>
+                            <span className="font-mono text-[10px] text-amber-300/70">
+                              {lang === 'en' ? 'Reveal' : 'Buka'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                      <ClipboardList className="h-3.5 w-3.5 text-emerald-400" /> {t.evidenceBoardTitle}
+                    </div>
+                    <span className="rounded bg-zinc-900 px-2 py-0.5 font-mono text-[11px] font-bold text-zinc-200 ring-1 ring-white/5">
+                      {activeClues.length}/{activeCase.totalClues}
+                    </span>
+                  </div>
+
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, (activeClues.length / activeCase.totalClues) * 100)}%`,
+                      }}
+                    />
+                  </div>
+
+                  {clueTargets.length > 0 && (
+                    <div className="space-y-1.5 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3">
+                      <p className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-zinc-400">
+                        {lang === 'en' ? 'Where to Look' : 'Target Bukti per Aplikasi'}
+                      </p>
+                      <div className="grid gap-1.5">
+                        {clueTargets.map((item) => {
+                          const done = item.found >= item.total;
+                          return (
+                            <div
+                              key={item.key}
+                              className="flex items-center justify-between gap-2 text-[11px]"
+                            >
+                              <div className="min-w-0">
+                                <span
+                                  className={`font-semibold ${
+                                    done ? 'text-emerald-400 line-through opacity-75' : 'text-zinc-200'
+                                  }`}
+                                >
+                                  {item.label}
+                                </span>
+                                <span className="ml-1.5 text-[10px] text-zinc-500">
+                                  • {item.desc}
+                                </span>
+                              </div>
+                              <span
+                                className={`shrink-0 font-mono text-[10px] font-bold ${
+                                  done ? 'text-emerald-400' : 'text-zinc-400'
+                                }`}
+                              >
+                                {item.found}/{item.total}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeClues.length === 0 ? (
+                    <p className="text-xs leading-relaxed text-zinc-500">{t.evidenceEmpty}</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {activeClues.map((id, idx) => (
+                        <li
+                          key={id}
+                          className="flex items-start gap-2.5 rounded-lg border border-zinc-800/80 bg-zinc-900/50 p-3 text-xs leading-relaxed text-zinc-200"
+                        >
+                          <span className="mt-0.5 font-mono text-[10px] font-bold text-emerald-400">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span>{clueLabelsMap.get(id)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {activeHearts <= 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
