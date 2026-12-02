@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import type { CaseData } from '../types/case';
 import { UI_STRINGS, type Language } from '../i18n/strings';
 import { sound } from '../utils/sound';
-import { CheckCircle2, RotateCcw, ShieldAlert, Trophy, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, RotateCcw, ShieldAlert, Trophy, X } from 'lucide-react';
 
 interface DeductionModalProps {
   lang: Language;
   caseData: CaseData;
   discoveredCluesCount: number;
   hintsUsed: number;
+  heartsLeft: number;
   onClose: () => void;
   onCaseSolved: (rank: 'S' | 'A' | 'B') => void;
   onResetCase: () => void;
+  onNextCase?: () => void;
 }
 
 export const DeductionModal: React.FC<DeductionModalProps> = ({
@@ -19,9 +21,11 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
   caseData,
   discoveredCluesCount,
   hintsUsed,
+  heartsLeft,
   onClose,
   onCaseSolved,
   onResetCase,
+  onNextCase,
 }) => {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -38,7 +42,7 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
   const isAllCorrect = correctCount === caseData.deductions.length;
 
   const getRank = (): 'S' | 'A' | 'B' => {
-    if (isAllCorrect && hintsUsed === 0 && discoveredCluesCount >= 4) return 'S';
+    if (isAllCorrect && hintsUsed === 0 && discoveredCluesCount >= 4 && heartsLeft === 3) return 'S';
     if (isAllCorrect) return 'A';
     return 'B';
   };
@@ -230,7 +234,7 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
                   {rank === 'S'
                     ? t.rankSDesc
                     : rank === 'A'
-                      ? `${t.rankADescPrefix} (${hintsUsed} ${t.hintsUsedLabel} • ${t.cluesLabel} ${discoveredCluesCount}/${caseData.totalClues})`
+                      ? `${t.rankADescPrefix} (${hintsUsed} ${t.hintsUsedLabel} • ❤️ ${heartsLeft}/3 • ${t.cluesLabel} ${discoveredCluesCount}/${caseData.totalClues})`
                       : `${t.rankBPrefix} ${correctCount}/${caseData.deductions.length} ${t.rankBSuffix}`}
                 </p>
               </div>
@@ -291,10 +295,22 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
               </button>
               <button
                 onClick={onClose}
-                className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-zinc-950 transition hover:bg-zinc-200"
+                className="rounded-xl bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 transition hover:bg-zinc-700"
               >
                 {t.closeBtn}
               </button>
+              {isAllCorrect && onNextCase && (
+                <button
+                  onClick={() => {
+                    sound.playTap();
+                    onNextCase();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 transition hover:bg-emerald-400"
+                >
+                  {lang === 'en' ? 'Next Case' : 'Kasus Berikutnya'}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
         )}

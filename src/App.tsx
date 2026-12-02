@@ -1156,7 +1156,7 @@ export function App() {
                 sound.playTap();
                 setShowDeduction(true);
               }}
-              className="rounded-lg bg-zinc-100 px-3 py-1.5 text-[11px] font-bold text-zinc-950 transition hover:bg-white sm:px-3.5 sm:text-xs"
+              className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-zinc-950 shadow-sm transition hover:bg-emerald-400 sm:px-3.5 sm:text-xs"
             >
               {t.solveCaseBtn}
             </button>
@@ -1265,7 +1265,7 @@ export function App() {
         </section>
 
         {/* Center: Cloned Phone (Always visible on mobile & desktop) */}
-        <section className="flex w-full min-w-0 justify-center">
+        <section className="flex w-full min-w-0 flex-col items-center gap-3">
           <PhoneFrame
             caseData={activeCase}
             lang={lang}
@@ -1279,6 +1279,16 @@ export function App() {
             onUnlockNote={handleUnlockNote}
             onRecoverThread={handleRecoverThread}
           />
+          <button
+            type="button"
+            onClick={() => {
+              sound.playTap();
+              setShowDeduction(true);
+            }}
+            className="w-full max-w-[360px] rounded-2xl bg-emerald-500 py-3 text-xs font-bold text-zinc-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98] lg:hidden"
+          >
+            {t.solveCaseBtn} →
+          </button>
         </section>
 
         {/* Right: Evidence Board (Desktop) */}
@@ -1568,17 +1578,35 @@ export function App() {
         </div>
       )}
 
-      {showDeduction && (
-        <DeductionModal
-          lang={lang}
-          caseData={activeCase}
-          discoveredCluesCount={activeClues.length}
-          hintsUsed={activeHintsUsed}
-          onClose={() => setShowDeduction(false)}
-          onCaseSolved={handleCaseSolved}
-          onResetCase={handleResetCase}
-        />
-      )}
+      {showDeduction && (() => {
+        const currentSeason = roadmap.find((r) => r.id === activeCase.id)?.season ?? 1;
+        const seasonCases = roadmap.filter((r) => (r.season ?? 1) === currentSeason);
+        const currentIdx = seasonCases.findIndex((r) => r.id === activeCase.id);
+        const nextCaseId =
+          currentIdx >= 0 && currentIdx + 1 < seasonCases.length
+            ? seasonCases[currentIdx + 1].id
+            : null;
+        return (
+          <DeductionModal
+            lang={lang}
+            caseData={activeCase}
+            discoveredCluesCount={activeClues.length}
+            hintsUsed={activeHintsUsed}
+            heartsLeft={activeHearts}
+            onClose={() => setShowDeduction(false)}
+            onCaseSolved={handleCaseSolved}
+            onResetCase={handleResetCase}
+            onNextCase={
+              nextCaseId
+                ? () => {
+                    setShowDeduction(false);
+                    setActiveCaseId(nextCaseId);
+                  }
+                : undefined
+            }
+          />
+        );
+      })()}
 
       {/* "Previously on Last Seen..." Cinematic Sequence Modal */}
       <AnimatePresence>
