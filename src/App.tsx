@@ -63,6 +63,8 @@ const getHintTopic = (hint: string, lang: Language): string => {
 
 const STORAGE_KEY = 'last-seen-save-v1';
 const LANG_KEY = 'last-seen-lang';
+const ACTIVE_CASE_KEY = 'last-seen-active-case';
+const RECAPS_KEY = 'last-seen-recaps';
 const MAX_HINTS = 2;
 
 const loadProgress = (): SavedProgress => {
@@ -109,14 +111,27 @@ export function App() {
   const [lang, setLang] = useState<Language>(loadLang);
   const [muted, setMuted] = useState<boolean>(() => sound.isMuted());
   const [audioUnlocked, setAudioUnlocked] = useState<boolean>(() => sound.isAudioUnlocked());
-  const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [activeCaseId, setActiveCaseId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(ACTIVE_CASE_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
   const [loadedCase, setLoadedCase] = useState<CaseData | null>(null);
   const [activeSeasonTab, setActiveSeasonTab] = useState<1 | 2>(1);
   const [caseFilter, setCaseFilter] = useState<'all' | 'unsolved' | 'solved'>('all');
   const [showDeduction, setShowDeduction] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [mobileSheet, setMobileSheet] = useState<'briefing' | 'clues' | null>(null);
-  const [dismissedRecaps, setDismissedRecaps] = useState<string[]>([]);
+  const [dismissedRecaps, setDismissedRecaps] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(RECAPS_KEY);
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [recapStep, setRecapStep] = useState(0);
   const [liveTriggeredCases, setLiveTriggeredCases] = useState<string[]>([]);
   const [typingThreadId, setTypingThreadId] = useState<string | null>(null);
@@ -127,6 +142,26 @@ export function App() {
   const roadmap = useMemo(() => getCaseRoadmap(lang), [lang]);
 
   useEffect(() => {
+    try {
+      if (activeCaseId) {
+        localStorage.setItem(ACTIVE_CASE_KEY, activeCaseId);
+      } else {
+        localStorage.removeItem(ACTIVE_CASE_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, [activeCaseId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(RECAPS_KEY, JSON.stringify(dismissedRecaps));
+    } catch {
+      // ignore
+    }
+  }, [dismissedRecaps]);
+
+  useEffect(() => {
     let cancelled = false;
     if (!activeCaseId) {
       setLoadedCase(null);
@@ -134,7 +169,12 @@ export function App() {
     }
     setLoadedCase(null);
     loadCaseById(activeCaseId, lang).then((data) => {
-      if (!cancelled) setLoadedCase(data);
+      if (cancelled) return;
+      if (!data) {
+        setActiveCaseId(null);
+      } else {
+        setLoadedCase(data);
+      }
     });
     return () => {
       cancelled = true;
